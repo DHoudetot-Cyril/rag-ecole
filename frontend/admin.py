@@ -69,14 +69,14 @@ for lvl, tab in zip(["level1", "level2"], st.tabs([LEVEL_LABELS["level1"], LEVEL
         st.caption(f"{len(docs)} document(s), {sum(d['chunks'] for d in docs)} passages indexés.")
         for doc in docs:
             col_name, col_meta, col_action = st.columns([5, 3, 2])
-            col_name.markdown(f"📄 **{doc['document']}**")
+            col_name.text(f"📄 {doc['document']}")  # texte brut : un nom de fichier peut contenir du Markdown
             col_meta.caption(f"{doc['file_type'].upper()} · {doc['chunks']} passages")
             confirm_key = f"confirm-{lvl}-{doc['document_id']}"
             if st.session_state.get(confirm_key):
                 if col_action.button("Confirmer", key=f"yes-{confirm_key}", type="primary"):
                     try:
                         client.delete(lvl, doc["document_id"])
-                        st.toast(f"{doc['document']} supprimé.")
+                        st.toast("Document supprimé.")
                     except ApiError as exc:
                         st.error(str(exc))
                     st.session_state[confirm_key] = False

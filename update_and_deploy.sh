@@ -7,7 +7,7 @@ echo "🚀 Mise à jour et déploiement de RAG École"
 
 if [ ! -f .env ]; then
     cp .env.example .env
-    echo "⚠️  .env créé à partir de .env.example : modifiez les clés d'API puis relancez."
+    echo "⚠️  .env créé à partir de .env.example : modifiez les clés d'API (obligatoire) puis relancez."
     exit 1
 fi
 

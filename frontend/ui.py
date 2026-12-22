@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from html import escape
 
 import streamlit as st
 
@@ -42,7 +43,7 @@ def render_sources(sources: list[dict]) -> None:
             page = f" · page {src['page']}" if src.get("page") else ""
             level_class = "level2" if src["level"] == "level2" else ""
             st.markdown(
-                f"<div class='source-card'><b>[{number}] {src['document']}</b>{page}"
+                f"<div class='source-card'><b>[{number}] {_escape(src['document'])}</b>{page}"
                 f"<span class='badge {level_class}'>{LEVEL_LABELS.get(src['level'], src['level'])}</span>"
                 f"<div class='source-meta'>pertinence {src['score']:.2f}</div>"
                 f"<div>{_escape(src['excerpt'])}</div></div>",
@@ -51,7 +52,8 @@ def render_sources(sources: list[dict]) -> None:
 
 
 def _escape(text: str) -> str:
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>")
+    """Texte sans HTML et sur une seule ligne : une ligne vide relancerait l'interprétation du Markdown."""
+    return "<br>".join(escape(text).splitlines())
 
 
 def render_chat(

@@ -39,9 +39,14 @@ class Settings(BaseSettings):
     max_upload_mb: int = 50
 
     # --- Authentification par clé d'API (une clé par rôle) ---
-    student_api_key: str = "change-me-student"
-    direction_api_key: str = "change-me-direction"
-    admin_api_key: str = "change-me-admin"
+    # Pas de valeur par défaut : l'API refuse de démarrer sans clés propres à l'installation.
+    student_api_key: str = ""
+    direction_api_key: str = ""
+    admin_api_key: str = ""
+
+    # --- Réponses ---
+    # Domaines dont les liens sont conservés (sous-domaines compris). Liste JSON : ["mon-lycee.fr"]
+    allowed_link_hosts: list[str] = []
 
     # --- Divers ---
     cors_origins: list[str] = ["*"]

@@ -31,6 +31,30 @@ ROLE_LEVELS: dict[Role, tuple[Level, ...]] = {
     Role.ADMIN: (Level.LEVEL1, Level.LEVEL2),
 }
 
+PLACEHOLDER_PREFIX = "change-me"  # valeurs de .env.example, publiques sur GitHub
+
+
+class InsecureKeysError(RuntimeError):
+    pass
+
+
+def check_api_keys(settings: Settings) -> None:
+    """Refuse les clés vides, laissées à leur valeur d'exemple, ou partagées entre deux rôles."""
+    keys = {
+        "STUDENT_API_KEY": settings.student_api_key,
+        "DIRECTION_API_KEY": settings.direction_api_key,
+        "ADMIN_API_KEY": settings.admin_api_key,
+    }
+    bad = [name for name, key in keys.items() if not key.strip() or key.strip().startswith(PLACEHOLDER_PREFIX)]
+    if bad:
+        raise InsecureKeysError(
+            f"Clé absente ou d'exemple : {', '.join(bad)}. Générez-en une par rôle dans .env avec : "
+            'python -c "import secrets; print(secrets.token_urlsafe(32))"'
+        )
+    if len(set(keys.values())) < len(keys):
+        raise InsecureKeysError("Deux rôles ont la même clé d'API : chaque rôle doit avoir la sienne.")
+
+
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 

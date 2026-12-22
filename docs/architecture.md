@@ -39,9 +39,10 @@ flowchart LR
    avec un seuil de similarité minimal (`min_score`).
 5. Si aucun passage ne dépasse le seuil, l'API répond directement « information introuvable »
    **sans appeler le LLM** : c'est la meilleure protection contre les hallucinations.
-6. Sinon, les passages sont numérotés `[1]`, `[2]`… dans le prompt système, et le LLM doit citer
+6. Sinon, les passages sont numérotés `[1]`, `[2]`… et encadrés par des balises aléatoires dans le prompt système, et le LLM doit citer
    ces numéros. Les sources (document, page, score, extrait) sont envoyées à l'interface avant le texte.
-7. La réponse est diffusée token par token au format NDJSON.
+7. La réponse est nettoyée (`safety.py`) puis diffusée mot par mot au format NDJSON. Un mot n'est envoyé qu'une fois
+   terminé, pour qu'une adresse web ne puisse pas passer en plusieurs morceaux.
 
 ## Parcours d'un document
 
@@ -64,6 +65,7 @@ flowchart LR
 | **multilingual-e5-large** | Excellent en français, open source, exécutable localement. Les préfixes `query:` / `passage:` sont gérés au même endroit pour éviter toute erreur. |
 | **API OpenAI générique** | Aucun verrouillage : vLLM en production GPU, Ollama ou llama.cpp sur un poste sans GPU, ou une API distante. |
 | **Ingestion idempotente** | Ré-importer un dossier complet ne crée aucun doublon et ne recalcule que ce qui a changé. |
+| **Nettoyage des réponses dans l'API** | Le LLM lit des documents de tiers, donc sa sortie n'est pas fiable. Le faire dans l'API protège toutes les interfaces. |
 | **Pas d'appel LLM sans contexte** | Réduit les coûts et supprime le risque d'hallucination quand l'information n'existe pas. |
 | **Faux modèles dans les tests** | La suite de tests tourne en une seconde, sans GPU ni téléchargement, avec un Qdrant en mémoire : elle est exécutée à chaque push par GitHub Actions. |
 

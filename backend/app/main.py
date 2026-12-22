@@ -34,7 +34,7 @@ from .schemas import (
     Source,
     WhoAmI,
 )
-from .security import Level, Role, allowed_levels, get_current_role, require_admin
+from .security import Level, Role, allowed_levels, check_api_keys, get_current_role, require_admin
 from .vector_store import VectorStore
 
 logger = logging.getLogger("rag")
@@ -75,6 +75,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        check_api_keys(settings)
         client = qdrant_client or _connect_qdrant(settings.qdrant_url)
         emb = embedder or E5Embedder(settings.embedding_model_name, settings.embedding_device)
         model = llm or OpenAICompatibleLLM(
